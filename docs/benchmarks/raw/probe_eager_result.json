@@ -1,0 +1,47 @@
+{
+  "model": "granite-3.0-1b-a400m",
+  "cpu_tok_s": 20.74,
+  "q1_rel_err": 0.0034571366850286722,
+  "q2_layer_rel_err": 0.009231826290488243,
+  "resident_sweep": [
+    {
+      "T": 1,
+      "per_layer_ms": 5.208,
+      "model_ms_per_step": 125.0,
+      "decode_tok_s": 8.0,
+      "throughput_tok_s": 8.0
+    },
+    {
+      "T": 4,
+      "per_layer_ms": 4.434,
+      "model_ms_per_step": 106.4,
+      "decode_tok_s": null,
+      "throughput_tok_s": 37.6
+    },
+    {
+      "T": 16,
+      "per_layer_ms": 7.468,
+      "model_ms_per_step": 179.2,
+      "decode_tok_s": null,
+      "throughput_tok_s": 89.3
+    },
+    {
+      "T": 64,
+      "per_layer_ms": 19.361,
+      "model_ms_per_step": 464.7,
+      "decode_tok_s": null,
+      "throughput_tok_s": 137.7
+    },
+    {
+      "T": 256,
+      "per_layer_ms": 58.023,
+      "model_ms_per_step": 1392.5,
+      "decode_tok_s": null,
+      "throughput_tok_s": 183.8
+    }
+  ],
+  "streamed": {
+    "1": 196.458,
+    "64": 225.115
+  }
+}

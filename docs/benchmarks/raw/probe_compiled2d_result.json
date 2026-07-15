@@ -1,0 +1,11 @@
+{
+  "model": "granite-3.0-1b-a400m",
+  "kernel": "compiled 2D expert piece (torch.compile, spyre inductor)",
+  "correctness_rel_err": 0.008027,
+  "sweep": [
+    {"T": 32,  "compiled_piece_ms": 3.08},
+    {"T": 64,  "compiled_piece_ms": 3.16},
+    {"T": 128, "compiled_piece_ms": 3.25},
+    {"T": 256, "compiled_piece_ms": 3.93}
+  ]
+}
