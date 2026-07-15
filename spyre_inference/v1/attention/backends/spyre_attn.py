@@ -14,6 +14,7 @@
 
 """Paged KV-cache attention backend for Spyre using list-of-pages and online softmax."""
 
+import os
 from dataclasses import dataclass
 from typing import Callable, ClassVar, NamedTuple
 
@@ -694,6 +695,18 @@ class SpyreAttentionImpl(AttentionImpl[SpyreAttentionMetadata]):
         output_block_scale: torch.Tensor | None = None,
     ) -> torch.Tensor:
         if attn_metadata is None:
+            if os.environ.get("SPYRE_COMPILE") == "1":
+                # Warmup / dummy run under whole-model compile: no real KV
+                # metadata. The caller's `output` buffer can be empty ([0, 0]),
+                # which the Spyre inductor cannot lower in the downstream o_proj
+                # matmul. Return a correctly-shaped zero tensor derived from
+                # `query` instead. (Not used at inference, where metadata is set.)
+                return torch.zeros(
+                    query.shape[0],
+                    query.shape[1] * query.shape[2],
+                    dtype=output.dtype,
+                    device=output.device,
+                )
             return output
 
         k_pages, v_pages = kv_cache
