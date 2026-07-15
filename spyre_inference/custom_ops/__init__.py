@@ -22,6 +22,7 @@ from . import rms_norm
 from . import rotary_embedding
 from . import linear
 from . import silu_and_mul
+from . import fused_moe  # noqa: F401
 from . import utils
 from . import vocab_parallel_embedding  # noqa: F401
 from vllm.logger import init_logger

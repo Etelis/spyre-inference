@@ -1,0 +1,8 @@
+compiling 2D piece...
+  first (compile+run) 12.7s
+[COMPILED-2D correctness] rel_err=8.027e-03  OK
+[T= 32] compiled 2D piece =   3.08ms  | 24-layer MoE/step est = 74ms
+[T= 64] compiled 2D piece =   3.16ms  | 24-layer MoE/step est = 76ms
+[T=128] compiled 2D piece =   3.25ms  | 24-layer MoE/step est = 78ms
+[T=256] compiled 2D piece =   3.93ms  | 24-layer MoE/step est = 94ms
+PROBE_2D_DONE

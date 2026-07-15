@@ -1,0 +1,13 @@
+importing torch_spyre + autoload...
+device up.
+[Q1] eager F.linear [8,1024]@[1024,32768] rel_err=3.457e-03  time=12602.5ms
+[Q2 correctness] batched-dense eager vs CPU ref  rel_err=9.232e-03
+[resident] T=  1  layer= 5.208ms  model/step=  125.0ms  throughput=    8.0 tok/s  decode=8.00 tok/s
+[resident] T=  4  layer= 4.434ms  model/step=  106.4ms  throughput=   37.6 tok/s
+[resident] T= 16  layer= 7.468ms  model/step=  179.2ms  throughput=   89.3 tok/s
+[resident] T= 64  layer=19.361ms  model/step=  464.7ms  throughput=  137.7 tok/s
+[resident] T=256  layer=58.023ms  model/step= 1392.5ms  throughput=  183.8 tok/s
+[streamed]  T=  1  layer=196.458ms  (vs resident above) -> shows transfer cost
+[streamed]  T= 64  layer=225.115ms  (vs resident above) -> shows transfer cost
+RESULT_JSON: {"model": "granite-3.0-1b-a400m", "cpu_tok_s": 20.74, "q1_rel_err": 0.0034571366850286722, "q2_layer_rel_err": 0.009231826290488243, "resident_sweep": [{"T": 1, "per_layer_ms": 5.208, "model_ms_per_step": 125.0, "decode_tok_s": 8.0, "throughput_tok_s": 8.0}, {"T": 4, "per_layer_ms": 4.434, "model_ms_per_step": 106.4, "decode_tok_s": null, "throughput_tok_s": 37.6}, {"T": 16, "per_layer_ms": 7.468, "model_ms_per_step": 179.2, "decode_tok_s": null, "throughput_tok_s": 89.3}, {"T": 64, "per_layer_ms": 19.361, "model_ms_per_step": 464.7, "decode_tok_s": null, "throughput_tok_s": 137.7}, {"T": 256, "per_layer_ms": 58.023, "model_ms_per_step": 1392.5, "decode_tok_s": null, "throughput_tok_s": 183.8}], "streamed": {"1": 196.458, "64": 225.115}}
+PROBE_DONE

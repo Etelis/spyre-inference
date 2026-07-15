@@ -1,0 +1,37 @@
+{
+  "device": "cpu",
+  "threads": 144,
+  "model": "granite-3.0-1b-a400m",
+  "sweep": [
+    {
+      "T": 1,
+      "per_layer_ms": 19.827,
+      "model_ms_per_step": 475.8,
+      "throughput_tok_s": 2.1
+    },
+    {
+      "T": 4,
+      "per_layer_ms": 82.358,
+      "model_ms_per_step": 1976.6,
+      "throughput_tok_s": 2.0
+    },
+    {
+      "T": 16,
+      "per_layer_ms": 76.933,
+      "model_ms_per_step": 1846.4,
+      "throughput_tok_s": 8.7
+    },
+    {
+      "T": 64,
+      "per_layer_ms": 91.568,
+      "model_ms_per_step": 2197.6,
+      "throughput_tok_s": 29.1
+    },
+    {
+      "T": 256,
+      "per_layer_ms": 100.256,
+      "model_ms_per_step": 2406.2,
+      "throughput_tok_s": 106.4
+    }
+  ]
+}
