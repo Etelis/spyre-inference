@@ -132,7 +132,12 @@ class TorchSpyrePlatform(CpuPlatform):
         # ops (embedding, linear, rotary, attention) create intermediate
         # CPU tensors that the Spyre backend cannot codegen. Once all layers
         # run natively on Spyre, this can be removed to enable compilation.
-        vllm_config.model_config.enforce_eager = True
+        #
+        # SPYRE_COMPILE=1 opts into the experimental whole-model torch.compile
+        # path (removes the eager per-op/transfer overhead). It composes with the
+        # opaque custom ops (spyre_convert, spyre_rotary_cpu, spyre_fused_moe) that
+        # keep un-lowerable/host work out of the traced graph. Off by default.
+        vllm_config.model_config.enforce_eager = os.environ.get("SPYRE_COMPILE", "0") != "1"
 
         # In check_and_update_config we assert this must be float16 for spyre.
         # This must be set here as the default, otherwise all usage (including test fixtures) would
@@ -152,6 +157,19 @@ class TorchSpyrePlatform(CpuPlatform):
     @classmethod
     def get_attn_backend_cls(cls, selected_backend, *args, **kwargs) -> str:
         return AttentionBackendEnum.CUSTOM.get_path()
+
+    @classmethod
+    def opaque_attention_op(cls) -> bool:
+        # Under whole-model torch.compile the attention forward has
+        # data-dependent shapes (num_actual_tokens / query_start_loc ->
+        # "could not guard on Eq(u0, N)") that dynamo cannot trace. Routing
+        # attention through the opaque torch.ops.vllm.unified_attention_with_output
+        # boundary lets the compiled graph flow around it (attention runs via its
+        # own path) while the linears / norms / embedding still compile.
+        # Default (SPYRE_COMPILE unset): defer to the base platform, i.e. no change.
+        if os.environ.get("SPYRE_COMPILE") == "1":
+            return True
+        return super().opaque_attention_op()
 
     @classmethod
     def check_and_update_config(cls, vllm_config: VllmConfig) -> None:

@@ -38,6 +38,7 @@ the CPU fallbacks will be obsolete and most operations will be performed on Spyr
 
 from __future__ import annotations
 
+import os
 import time
 from contextlib import contextmanager
 
@@ -321,14 +322,23 @@ class TorchSpyreModelRunner(GPUModelRunner):
         # Custom ops (spyre_rmsnorm, spyre_cpu_fallback, etc.) are opaque
         # to dynamo but don't cause graph breaks — fullgraph=True is safe.
         # dynamic=False ensures static shapes (Spyre can't handle SymInt).
+        #
+        # SPYRE_COMPILE_FULLGRAPH=0 allows graph breaks (piecewise): dynamo
+        # compiles the traceable spans and falls back to eager at ops whose
+        # on-spyre path is not yet traceable. Defaults to fullgraph=True.
+        fullgraph = os.environ.get("SPYRE_COMPILE_FULLGRAPH", "1") == "1"
         t0 = time.time()
         self.model = torch.compile(
             self.model,
             backend="inductor",
-            fullgraph=True,
+            fullgraph=fullgraph,
             dynamic=False,
         )
-        logger.info("Model compiled for Spyre (backend=inductor) in %.3fs.", time.time() - t0)
+        logger.info(
+            "Model compiled for Spyre (backend=inductor, fullgraph=%s) in %.3fs.",
+            fullgraph,
+            time.time() - t0,
+        )
 
     def warming_up_model(self) -> None:
         """Run a dummy forward pass to warm up the model.
@@ -341,6 +351,13 @@ class TorchSpyreModelRunner(GPUModelRunner):
         When enforce_eager=False, this also triggers torch.compile.
         """
         logger.info("Warming up model...")
+        if os.environ.get("SPYRE_COMPILE") == "1":
+            # The dummy run passes attn_metadata=None with a degenerate (0-token)
+            # attention shape the Spyre inductor cannot lower ("batchmatmul not
+            # supported for zero-dimension tensors"). Skip it under whole-model
+            # compile and let the model compile on the first real inference forward.
+            logger.info("SPYRE_COMPILE=1: skipping warmup dummy; compiling on first real forward")
+            return
         t0 = time.time()
         num_tokens = min(
             max(16, self.max_num_reqs),
